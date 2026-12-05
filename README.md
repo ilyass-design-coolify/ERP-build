@@ -46,7 +46,27 @@ Il fait ensuite tout le reste :
 - active le pare-feu **UFW** : seuls SSH, HTTP (80) et HTTPS (443) sont ouverts ;
 - affiche l'adresse du logiciel et le **code d'installation**.
 
-## Premier démarrage
+## Déploiement avec Coolify (sans SSH)
+
+1. Dans Coolify : **+ New → Public Repository** →
+   `https://github.com/ilyass-design-coolify/ERP-build`, branche `main`,
+   **Build Pack : Dockerfile**.
+2. **Ports Exposes** : `8740`. **Domains** : `https://erp.votre-societe.ma`
+   (Coolify obtient le certificat HTTPS). Ne publiez pas le port 8740 sur l'hôte.
+3. **Environment Variables** :
+   - `AUTOMIQ_PUBLIC_URL` = `https://erp.votre-societe.ma` (obligatoire, domaine de la licence) ;
+   - `AUTOMIQ_SETUP_CODE` = un code de 12 caractères ou plus, lettres et chiffres
+     (facultatif ; sinon le code s'affiche dans les **Logs** du conteneur).
+4. **Persistent Storage** : volume monté sur `/var/lib/automiq` (base de données,
+   sauvegardes, clé de sauvegarde). Sans volume, les données sont perdues au redéploiement.
+5. **Deploy**, puis ouvrez `https://erp.votre-societe.ma` et créez l'administrateur avec
+   le code d'installation.
+
+Clé de sauvegarde : dans Coolify, **Terminal** du conteneur →
+`automiq-entrypoint show-backup-key`. Mise à jour : changez `AUTOMIQ_VERSION` dans le
+Dockerfile (ou l'argument de build) puis **Redeploy** ; les données du volume sont conservées.
+
+## Premier démarrage (installation par install.sh)
 
 1. Ouvrez `https://erp.votre-societe.ma`.
 2. Saisissez le **code d'installation** affiché à la fin du script, puis créez le compte
