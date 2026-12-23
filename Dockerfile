@@ -9,11 +9,17 @@
 # https://erp.votre-domaine.ma ; Traefik fournit le HTTPS.
 # Variables :
 #   AUTOMIQ_PUBLIC_URL   obligatoire, ex. https://erp.votre-domaine.ma (domaine de la licence)
+#   AUTOMIQ_TRUSTED_PROXIES  facultatif, plages des proxys, séparées par des virgules
+#                        (ex. 10.0.1.0/24 : réseau Docker de Coolify ; par défaut, adresses privées)
+#   AUTOMIQ_REAL_IP_HEADER   facultatif : CF-Connecting-IP si Cloudflare (nuage orange) est devant
 #   AUTOMIQ_SETUP_CODE   facultatif, 12 lettres/chiffres ou plus : code du premier administrateur
 #                        (sinon un code aléatoire est écrit dans le journal du conteneur)
+#   AUTOMIQ_AI_API_KEY   facultatif : clé de l'API IA compatible OpenAI (OpenRouter, OpenAI…)
+#   AUTOMIQ_AI_PROVIDER / AUTOMIQ_AI_BASE_URL / AUTOMIQ_AI_CHAT_MODEL / AUTOMIQ_AI_VISION_MODEL /
+#   AUTOMIQ_AI_EMBEDDING_MODEL   facultatifs (sinon : réglages de l'application, OpenRouter par défaut)
 # Volume persistant : /var/lib/automiq (base, clé de sauvegarde, sauvegardes, journaux).
 
-ARG AUTOMIQ_VERSION=2.0.0
+ARG AUTOMIQ_VERSION=2.0.7
 
 FROM alpine:3.20 AS download
 ARG AUTOMIQ_VERSION
@@ -69,6 +75,12 @@ session_idle_minutes = 240
 session_max_hours = 12
 license_server = "https://automiqmedia.com"
 CONF
+if [ -n "${AUTOMIQ_TRUSTED_PROXIES:-}" ]; then
+  printf 'trusted_proxies = [%s]\n' "$(echo "$AUTOMIQ_TRUSTED_PROXIES" | sed 's/[^0-9a-fA-F.:\/,]//g; s/[^,][^,]*/"&"/g')" >> /etc/automiq/central.toml
+fi
+if [ -n "${AUTOMIQ_REAL_IP_HEADER:-}" ]; then
+  printf 'real_ip_header = "%s"\n' "$(echo "$AUTOMIQ_REAL_IP_HEADER" | tr -cd 'A-Za-z0-9-')" >> /etc/automiq/central.toml
+fi
 exec /usr/local/bin/automiq-central --config /etc/automiq/central.toml "$@"
 EOF
 

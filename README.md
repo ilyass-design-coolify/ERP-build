@@ -57,6 +57,17 @@ Il fait ensuite tout le reste :
    - `AUTOMIQ_PUBLIC_URL` = `https://erp.votre-societe.ma` (obligatoire, domaine de la licence) ;
    - `AUTOMIQ_SETUP_CODE` = un code de 12 caractères ou plus, lettres et chiffres
      (facultatif ; sinon le code s'affiche dans les **Logs** du conteneur).
+   - `AUTOMIQ_REAL_IP_HEADER` = `CF-Connecting-IP` **seulement** si Cloudflare est en mode
+     proxy (nuage orange) devant Coolify : sinon tous les visiteurs partagent les adresses de
+     Cloudflare et la protection contre les essais de mots de passe bloque tout le monde ;
+   - `AUTOMIQ_TRUSTED_PROXIES` (facultatif) = plage du réseau Docker de Traefik
+     (ex. `10.0.1.0/24`) ; par défaut, toutes les adresses privées.
+   - **IA (facultatif)** — l'édition Web utilise par défaut une API Cloud compatible OpenAI
+     (OpenRouter) ; tout se règle aussi dans **IA → Paramètres** :
+     `AUTOMIQ_AI_API_KEY` (clé API, prioritaire sur celle saisie dans l'application),
+     `AUTOMIQ_AI_PROVIDER` (`openai` ou `ollama`), `AUTOMIQ_AI_BASE_URL`
+     (ex. `https://openrouter.ai/api/v1`, `https://api.openai.com/v1`),
+     `AUTOMIQ_AI_CHAT_MODEL`, `AUTOMIQ_AI_VISION_MODEL`, `AUTOMIQ_AI_EMBEDDING_MODEL`.
 4. **Persistent Storage** : volume monté sur `/var/lib/automiq` (base de données,
    sauvegardes, clé de sauvegarde). Sans volume, les données sont perdues au redéploiement.
 5. **Deploy**, puis ouvrez `https://erp.votre-societe.ma` et créez l'administrateur avec
