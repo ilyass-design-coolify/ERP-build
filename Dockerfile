@@ -19,7 +19,7 @@
 #   AUTOMIQ_AI_EMBEDDING_MODEL   facultatifs (sinon : réglages de l'application, OpenRouter par défaut)
 # Volume persistant : /var/lib/automiq (base, clé de sauvegarde, sauvegardes, journaux).
 
-ARG AUTOMIQ_VERSION=2.0.7
+ARG AUTOMIQ_VERSION=2.0.8
 
 FROM alpine:3.20 AS download
 ARG AUTOMIQ_VERSION
